@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>광안 센텀 비스타동원 | 팝업 &amp; 방문예약</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', '맑은 고딕', sans-serif;
+      color: #11243a;
+      background-color: #f4f5f7;
+    }
+
+    /* 테스트용 버튼 영역 (실제 사이트 적용 시 제외) */
+    .bv_demo_bar {
+      display: flex;
+      gap: 10px;
+      padding: 24px;
+    }
+    .bv_demo_btn {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      background-color: #11243a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bv_demo_btn.accent {
+      background-color: #990544;
+    }
+
+    /* 공통 모달 배경 */
+    .bv_modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      padding: 16px;
+      background-color: rgba(17, 36, 58, 0.72);
+      align-items: center;
+      justify-content: center;
+    }
+    .bv_modal.is-open {
+      display: flex;
+    }
+
+    /* 1. 홍보 팝업 (popup0529_2.jpg + 버건디 테두리) */
+    .bv_promo_box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      border: 5px solid #990544;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #990544;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+    }
+    .bv_promo_img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .bv_promo_cta {
+      position: absolute;
+      left: 14%;
+      top: 56.5%;
+      width: 72%;
+      height: 9.2%;
+      border: 0;
+      border-radius: 999px;
+      background-color: rgba(255, 244, 184, 0.01);
+      color: transparent;
+      font-size: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bv_promo_cta:hover {
+      transform: translateY(-3px) scale(1.02);
+      background-color: rgba(255, 244, 184, 0.22);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 닫기 버튼 공통 */
+    .bv_close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background-color: rgba(17, 36, 58, 0.78);
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .bv_close:hover {
+      background-color: #11243a;
+    }
+
+    /* 2. 방문예약 팝업 (버건디 테두리 + 상단 헤더 바 통일) */
+    .bv_visit_box {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      border: 5px solid #990544;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #ffffff;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+    }
+    .bv_visit_head {
+      padding: 20px 22px 16px;
+      background: linear-gradient(135deg, #990544 0%, #6b0330 100%);
+      color: #ffffff;
+      text-align: center;
+    }
+    .bv_visit_badge {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .bv_visit_title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .bv_visit_body {
+      padding: 20px 22px 22px;
+    }
+
+    .bv_field {
+      margin-bottom: 13px;
+    }
+    .bv_field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #11243a;
+    }
+    .bv_field input,
+    .bv_field select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #cfd5de;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #11243a;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    #bvDate,
+    label[for="bvDate"] {
+      cursor: pointer;
+    }
+    .bv_field input:focus,
+    .bv_field select:focus {
+      border-color: #990544;
+    }
+
+    .bv_phone_row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bv_phone_row select,
+    .bv_phone_row input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    .bv_dash {
+      color: #5a6573;
+      font-weight: 700;
+    }
+
+    .bv_row_2 {
+      display: flex;
+      gap: 10px;
+    }
+    .bv_row_2 .bv_field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 동의 체크 영역 */
+    .bv_agree_box {
+      margin: 6px 0 16px;
+      padding: 11px 12px;
+      border: 1px solid #e5e8ee;
+      border-radius: 8px;
+      background-color: #f8f9fb;
+    }
+    .bv_agree_label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #11243a;
+      cursor: pointer;
+    }
+    .bv_agree_label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #990544;
+      cursor: pointer;
+    }
+    .bv_agree_desc {
+      margin: 6px 0 0 25px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #5a6573;
+    }
+
+    .bv_submit {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 8px;
+      background-color: #990544;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .bv_submit:hover {
+      background-color: #7d0437;
+    }
+    .bv_submit:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .bv_status {
+      min-height: 18px;
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #990544;
+      text-align: center;
+    }
+
+    /* 완료 화면 */
+    .bv_done_view {
+      display: none;
+      padding: 20px 6px 8px;
+      text-align: center;
+    }
+    .bv_done_view.is-active {
+      display: block;
+    }
+    .bv_done_msg {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #990544;
+    }
+    .bv_done_sub {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #5a6573;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 단독 테스트용 버튼 -->
+  <div class="bv_demo_bar">
+    <button type="button" class="bv_demo_btn" id="bvDemoPromo">홍보 팝업 열기</button>
+    <button type="button" class="bv_demo_btn accent" id="bvDemoVisit">방문예약 팝업 열기</button>
+  </div>
+
+  <!-- 1. 홍보 팝업 -->
+  <div id="bvPromoModal" class="bv_modal" role="dialog" aria-modal="true" aria-label="로얄동호수 안내">
+    <div class="bv_promo_box">
+      <button type="button" class="bv_close" data-bv-close="promo" aria-label="팝업 닫기">&times;</button>
+      <img src="img/popup0529_2.jpg" alt="광안 센텀 비스타동원 로얄동호수 30세대 한정 안내" class="bv_promo_img">
+      <button type="button" id="bvPromoToVisit" class="bv_promo_cta">로얄동호수 상담예약</button>
+    </div>
+  </div>
+
+  <!-- 2. 방문예약 팝업 -->
+  <div id="bvVisitModal" class="bv_modal" role="dialog" aria-modal="true" aria-labelledby="bvVisitTitle">
+    <div class="bv_visit_box">
+      <button type="button" class="bv_close" data-bv-close="visit" aria-label="닫기">&times;</button>
+
+      <div class="bv_visit_head">
+        <span class="bv_visit_badge">광안 센텀 비스타동원</span>
+        <h2 id="bvVisitTitle" class="bv_visit_title">방문예약 신청</h2>
+      </div>
+
+      <div class="bv_visit_body">
+        <form id="bvVisitForm">
+          <div class="bv_field">
+            <label for="bvName">이름</label>
+            <input type="text" id="bvName" name="name" placeholder="성함을 입력해 주세요" required>
+          </div>
+
+          <div class="bv_field">
+            <label for="bvPhone2">연락처</label>
+            <div class="bv_phone_row">
+              <select id="bvPhone1" aria-label="앞자리">
+                <option value="010" selected>010</option>
+                <option value="011">011</option>
+                <option value="016">016</option>
+                <option value="017">017</option>
+                <option value="018">018</option>
+                <option value="019">019</option>
+              </select>
+              <span class="bv_dash">-</span>
+              <input type="tel" id="bvPhone2" inputmode="numeric" maxlength="4" placeholder="0000" required>
+              <span class="bv_dash">-</span>
+              <input type="tel" id="bvPhone3" inputmode="numeric" maxlength="4" placeholder="0000" required>
+            </div>
+          </div>
+
+          <div class="bv_row_2">
+            <div class="bv_field">
+              <label for="bvDate">방문일자</label>
+              <input type="date" id="bvDate" required>
+            </div>
+            <div class="bv_field">
+              <label for="bvTime">방문시간</label>
+              <select id="bvTime" required>
+                <option value="">선택</option>
+                <option value="10:00">오전 10:00</option>
+                <option value="11:00">오전 11:00</option>
+                <option value="13:00">오후 01:00</option>
+                <option value="14:00">오후 02:00</option>
+                <option value="15:00">오후 03:00</option>
+                <option value="16:00">오후 04:00</option>
+                <option value="17:00">오후 05:00</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bv_agree_box">
+            <label class="bv_agree_label" for="bvAgree">
+              <input type="checkbox" id="bvAgree" required>
+              <span>[필수] 개인정보 수집 및 이용 동의</span>
+            </label>
+            <p class="bv_agree_desc">
+              수집항목: 이름, 연락처, 방문희망일시 / 목적: 방문예약 확인 및 분양 상담 안내 / 보유기간: 상담 종료 시까지
+            </p>
+          </div>
+
+          <button type="submit" id="bvSubmitBtn" class="bv_submit">방문예약 신청하기</button>
+          <p id="bvStatusMsg" class="bv_status"></p>
+        </form>
+
+        <div id="bvDoneView" class="bv_done_view">
+          <p class="bv_done_msg">방문접수가 완료되었습니다.</p>
+          <p class="bv_done_sub">남겨주신 일시에 맞춰<br>담당자가 빠르게 확인 안내를 드리겠습니다.</p>
+          <button type="button" id="bvDoneBtn" class="bv_submit">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      const demoBar = document.querySelector('.bv_demo_bar');
+    if (demoBar) demoBar.style.display = 'none';
+    }
+
+    (function () {
+      const GAS_URL = 'https://script.google.com/macros/s/AKfycbzJF1b8GaBQePazNrz4aUp3QRg9dbKWwSKRKwPXP_X59ufBFaTprZNe_U-635i-Lvxhig/exec';
+
+      const promoModal = document.getElementById('bvPromoModal');
+      const visitModal = document.getElementById('bvVisitModal');
+      const form = document.getElementById('bvVisitForm');
+      const doneView = document.getElementById('bvDoneView');
+      const dateInput = document.getElementById('bvDate');
+      const p1 = document.getElementById('bvPhone1');
+      const p2 = document.getElementById('bvPhone2');
+      const p3 = document.getElementById('bvPhone3');
+      const agreeInput = document.getElementById('bvAgree');
+      const statusMsg = document.getElementById('bvStatusMsg');
+      const submitBtn = document.getElementById('bvSubmitBtn');
+
+      dateInput.min = new Date().toISOString().split('T')[0];
+
+      function openBvDatePicker() {
+  if (typeof dateInput.showPicker === 'function') {
+    try {
+      dateInput.showPicker();
+    } catch (err) {
+      // showPicker 미지원/차단 환경에서는 기본 동작 유지
+    }
+  }
+}
+
+dateInput.addEventListener('click', openBvDatePicker);
+dateInput.addEventListener('focus', openBvDatePicker);
+
+// '방문일자' 라벨을 눌러도 바로 달력이 열리게 연결
+const dateLabel = document.querySelector('label[for="bvDate"]');
+if (dateLabel) {
+  dateLabel.addEventListener('click', function (e) {
+    e.preventDefault();
+    dateInput.focus();
+    openBvDatePicker();
+  });
+}
+
+      function openModal(el) {
+        el.classList.add('is-open');
+      }
+      function closeModal(el) {
+        el.classList.remove('is-open');
+      }
+      function resetVisit() {
+        form.reset();
+        p1.value = '010';
+        statusMsg.textContent = '';
+        form.style.display = 'block';
+        doneView.classList.remove('is-active');
+      }
+
+      window.bvOpenPromo = function () {
+        closeModal(visitModal);
+        openModal(promoModal);
+      };
+      window.bvOpenVisit = function () {
+        resetVisit();
+        closeModal(promoModal);
+        openModal(visitModal);
+      };
+
+      document.getElementById('bvDemoPromo')?.addEventListener('click', window.bvOpenPromo);
+      document.getElementById('bvDemoVisit')?.addEventListener('click', window.bvOpenVisit);
+      document.getElementById('bvPromoToVisit')?.addEventListener('click', window.bvOpenVisit);
+
+      document.querySelectorAll('[data-bv-close="promo"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { closeModal(promoModal); });
+      });
+      document.querySelectorAll('[data-bv-close="visit"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { closeModal(visitModal); });
+      });
+      document.getElementById('bvDoneBtn')?.addEventListener('click', function () {
+        closeModal(visitModal);
+        resetVisit();
+      });
+
+      [promoModal, visitModal].forEach(function (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeModal(promoModal);
+          closeModal(visitModal);
+        }
+      });
+
+      [p2, p3].forEach(function (el) {
+        el.addEventListener('input', function () {
+          this.value = this.value.replace(/[^0-9]/g, '');
+          if (this === p2 && this.value.length === 4) p3.focus();
+        });
+      });
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const phoneMid = p2.value.trim();
+        const phoneEnd = p3.value.trim();
+
+        if (phoneMid.length < 3 || phoneEnd.length < 4) {
+          statusMsg.textContent = '연락처를 정확히 입력해 주세요.';
+          p2.focus();
+          return;
+        }
+        if (!agreeInput.checked) {
+          statusMsg.textContent = '개인정보 수집 및 이용에 동의해 주세요.';
+          agreeInput.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '접수 중...';
+        statusMsg.textContent = '';
+
+        const payload = {
+        type: 'visit',
+        name: document.getElementById('bvName').value.trim(),
+        phone: `${p1.value}-${phoneMid}-${phoneEnd}`,
+        visit_date: dateInput.value,                        // ← 추가
+        visit_time: document.getElementById('bvTime').value, // ← 추가
+        agree: 'Y',
+        agree1: 'Y',
+        memo: `[방문예약] ${dateInput.value} ${document.getElementById('bvTime').value}`,
+        url: window.location.href
+        };
+
+        try {
+          await fetch(GAS_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          form.style.display = 'none';
+          doneView.classList.add('is-active');
+        } catch (err) {
+          statusMsg.textContent = '접수 중 오류가 발생했습니다. 전화로 문의해 주세요.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '방문예약 신청하기';
+        }
+      });
+
+      // 첫 화면 진입 시 홍보 팝업 자동 오픈
+      const isEmbed = new URLSearchParams(location.search).get('embed') === '1';
+
+function notifyParentClose() {
+  if (isEmbed && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'BV_CLOSE' }, '*');
+  }
+}
+
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'BV_OPEN') return;
+  if (e.data.mode === 'visit') {
+    window.bvOpenVisit();
+  } else {
+    window.bvOpenPromo();
+  }
+});
+
+// 닫기/완료 시 부모 iframe 래퍼도 함께 닫기
+document.querySelectorAll('[data-bv-close="promo"]').forEach(function (btn) {
+  btn.addEventListener('click', notifyParentClose);
+});
+document.querySelectorAll('[data-bv-close="visit"]').forEach(function (btn) {
+  btn.addEventListener('click', notifyParentClose);
+});
+document.getElementById('bvDoneBtn')?.addEventListener('click', notifyParentClose);
+
+if (!isEmbed) {
+  openModal(promoModal);
+}
+    })();
+  </script>
+</body>
+</html>
