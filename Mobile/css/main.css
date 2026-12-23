@@ -282,13 +282,13 @@ body {
 }
 
 .section_01 .swiper_main_slider .swiper-slide.first .bg {
-	background-image: url('../img/main/section01_slider01_bg_v2.jpg');
+	
 	background-size: cover;
 	background-position: center;
 }
 
 .section_01 .swiper_main_slider .swiper-slide.second .bg {
-	background-image: url('../img/main/section01_slider02_bg_v2.jpg');
+	
 	background-size :cover;
 	background-position: center;
 }
@@ -665,7 +665,7 @@ body {
 }
 
 .section_03 {
-	background-image: url('../img/main/section03_bg.jpg');
+	
 	background-size: cover;
 	background-position: center;
 }
@@ -785,7 +785,7 @@ body {
 }
 
 .section_04 {
-	background-image: url('../img/main/section04_bg.jpg');
+	
 	background-size: cover;
 	background-position: center;
 }
@@ -984,24 +984,7 @@ body {
 	background-position: center;
 }
 
-.section_05 .swiper-slide.first .bg__ {
-	background-image: url('../img/main/section05_slider01_bg.jpg');
-}
-.section_05 .swiper-slide.second .bg__ {
-	background-image: url('../img/main/section05_slider02_bg.jpg');
-}
-.section_05 .swiper-slide.third .bg__ {
-	background-image: url('../img/main/section05_slider03_bg.jpg');
-}
-.section_05 .swiper-slide.forth .bg__ {
-	background-image: url('../img/main/section05_slider04_bg.jpg');
-}
-.section_05 .swiper-slide.fifth .bg__ {
-	background-image: url('../img/main/section05_slider05_bg.jpg');
-}
-.section_05 .swiper-slide.sixth .bg__ {
-	background-image: url('../img/main/section05_slider06_bg.jpg');
-}
+
 
 .section_05 .swiper-slide.swiper-slide-active .bg__ {
 	animation: s5_bg_ani 3.4s .2s ease both;
@@ -1120,7 +1103,7 @@ body {
 }
 
 .section_06 {
-	background-image: url('../img/main/section06_bg.jpg');
+	
 	background-size: cover;
 	background-position: center;
 }

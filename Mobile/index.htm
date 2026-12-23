@@ -26,6 +26,7 @@
 	<!-- Windows Phone -->
 	<meta name="msapplication-navbutton-color" content="#11243a">
 	<!-- iOS Safari -->
+     <meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<meta name="apple-mobile-web-app-status-bar-style" content="">
@@ -52,7 +53,7 @@
 	<!-- viewport -->
 	<!-- 피씨 -->
 		<!-- 모바일 -->
-	<meta name="viewport" content="width=750; user-scalable=no;">
+	<meta name="viewport" content="width=750, user-scalable=no">
 		<!-- css -->
 	<link rel="stylesheet" href="css/font.css?v=1793669987">
 	<link rel="stylesheet" href="css/fontawesome.css">
@@ -741,29 +742,7 @@
     </div>
 </div>-->
 
-<script>
-    $(document).ready(function() {
-        $('body').addClass('open');
-        $('.popup_zone').addClass('open');
-        $('#popup').show().animate({'opacity':1})
-        if($(window).width()<1024){
-            popupSlider();
-        }
-    });
 
-    /*   $(function(){
-           $('#btn-ytb-close').on('click', function() {
-               $("#ytb-main")[0].contentWindow.postMessage('{"event":"command","func":"' + 'stopVideo' + '","args":""}', '*');
-               $('body').addClass('open');
-               $('.popup_zone').addClass('open');
-               $('#popup').show().animate({'opacity':1})
-               if($(window).width()<1024){
-                   popupSlider();
-               }
-
-           });
-       });*/
-</script>
 
 <style>
 
