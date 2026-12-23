@@ -22,17 +22,24 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon/favicon-16x16.png">
   <link rel="manifest" href="./favicon/manifest.json">
   <link rel="shortcut icon" href="./favicon/favicon.ico">
-  
-  <script>
+</head>
+<body>
+  <div id="boot-splash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#11243a;color:#fff;font-family:sans-serif;">
+  <img src="./favicon/android-icon-192x192.png" alt="광안 센텀 비스타동원" style="width:76px;height:76px;border-radius:18px;margin-bottom:14px;">
+  <div style="font-size:15px;letter-spacing:0.04em;">광안 센텀 비스타동원</div>
+  <div style="font-size:12px;opacity:0.78;margin-top:6px;">페이지로 이동 중입니다...</div>
+</div>
+<script>
     (function () {
       var isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
         || window.innerWidth <= 991;
       var target = isMobile ? './Mobile/index.htm' : './PC/index.htm';
-      window.location.replace(target);
+      setTimeout(function () {
+        window.location.replace(target);
+      }, 250);
     })();
   </script>
-</head>
-<body>
+
   <p><a href="./PC/index.htm">PC 버전 바로가기</a> | <a href="./Mobile/index.htm">모바일 버전 바로가기</a></p>
 </body>
 </html>

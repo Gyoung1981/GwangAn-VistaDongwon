@@ -126,7 +126,25 @@
 
 </head>
 
-<body style="visibility:hidden; opacity:0">
+<body>
+<div id="page-preloader" style="position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#11243a;color:#fff;opacity:1;visibility:visible;transition:opacity .35s ease;">
+  <img src="img/menu_over_logo.png?new" alt="광안 센텀 비스타동원" style="max-width:210px;height:auto;margin-bottom:14px;">
+  <span style="font-size:13px;opacity:0.85;">잠시만 기다려 주세요</span>
+</div>
+<script>
+  (function () {
+    function hidePreloader() {
+      var el = document.getElementById('page-preloader');
+      if (!el || el.dataset.done) return;
+      el.dataset.done = '1';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      setTimeout(function () { el.remove(); }, 400);
+    }
+    window.addEventListener('load', function () { setTimeout(hidePreloader, 150); });
+    setTimeout(hidePreloader, 2500);
+  })();
+</script>
 
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5NSDS5C3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
